@@ -1,4 +1,4 @@
- %% Make sure to remove the arduino object from workspace
+  %% Make sure to remove the arduino object from workspace
 clear
 clc
 close all
@@ -22,7 +22,7 @@ close all
         
     delayTime = 1; %Time between readings
     voltage(1) = readVoltage(spicyArduino,thermistor_Pin); % Grabs voltage from the arduino
-    threshold = 2.325; % Voltage threshold to turn on LED at 70F 
+    threshold = 73; % tempF threshold to turn on LED at 80F 
 
 
     %This calculates the resistance of the thermistor
@@ -40,28 +40,28 @@ close all
 
 
 
-for j = 2:dataPoints %Data Reading Loop (Time and Temperature)   
+for j = 1:dataPoints %Data Reading Loop (Time and Temperature)   
 
     pause(delayTime);   % Pause for delayTime. Replace the ? in the pause command below.
-
-    voltage(j) = readVoltage(spicyArduino,thermistor_Pin); %Reads voltage at each time interval
+ 
+    voltage(j) = readVoltage(spicyArduino,thermistor_Pin);  %Reads voltage at each time interval
 
     R2(j) = R1 * (V_in/voltage(j) - 1); %Resistance calculation for tempK calculation
-    tempK = 1./(A+(B*log(R2))+C*(log(R2)).^3);  %Calculates TempK at each time interval (Steinhart-Hart equation)
-    tempF = 1.8.*(tempK - 273.15)+32;   %Calculates TempF at each time interval (TempK to TempF)
+    tempK(j) = 1./(A+(B*log(R2(j)))+C*(log(R2(j))).^3);  %Calculates TempK at each time interval (Steinhart-Hart equation)
+    tempF(j) = 1.8.*(tempK(j) - 273.15)+32   %Calculates TempF at each time interval (TempK to TempF)
 
-    time(j) = [delayTime*(j-1)]; %time interval arrary
+    time(j) = [delayTime*(j-1)] %time interval arrary
 
      %   disp(tempF)        %For testing
      %  disp(voltage)       %For testing
       
     
-    if voltage(j) >= threshold % Checks if the temperature being read is greater than threshold
+    if tempF(j) >= threshold % Checks if the temperature being read is greater than threshold
       writeDigitalPin(spicyArduino, ledPin, 1); %Turns on LED if true (temp meets or exceeds threshold)
       
        
     else %Temp threshold req not met
-      writeDigitalPin(spicyArduino, ledPin, 0); %turn of LED
+      writeDigitalPin(spicyArduino, ledPin, 0); %turn off LED
 
     end %end if
 
